@@ -1,0 +1,62 @@
+# Fictional company used for all synthetic data in this project.
+# Draft below — review and edit before Sprint 1 generation steps.
+# Everything downstream (KB articles, DB seed data, conversation scenarios)
+# is derived from this file, so changes here should happen before you
+# run the generators.
+
+name: Acme Telecom
+description: >
+  A mid-size telecom provider offering mobile plans, home internet,
+  and device financing to individual consumers.
+
+products:
+  - sku: MOB-BASIC
+    name: Mobile Basic
+    category: mobile_plan
+    monthly_price: 25.00
+    description: 5GB data, unlimited talk & text, 3G speeds after cap.
+  - sku: MOB-UNLIMITED
+    name: Mobile Unlimited
+    category: mobile_plan
+    monthly_price: 55.00
+    description: Unlimited data, talk & text, 5G speeds, hotspot included.
+  - sku: MOB-FAMILY
+    name: Mobile Family (4 lines)
+    category: mobile_plan
+    monthly_price: 140.00
+    description: 4 lines of unlimited data, shared family controls.
+  - sku: NET-100
+    name: Home Internet 100Mbps
+    category: home_internet
+    monthly_price: 40.00
+    description: 100Mbps fiber, no data cap, free router included.
+  - sku: NET-500
+    name: Home Internet 500Mbps
+    category: home_internet
+    monthly_price: 70.00
+    description: 500Mbps fiber, no data cap, free router + mesh extender.
+  - sku: DEV-FINANCE
+    name: Device Financing Plan
+    category: device
+    monthly_price: null
+    description: 0% APR financing on phones/devices over 24 months.
+
+policies:
+  refunds: >
+    TODO — e.g. refund window, prorated vs full refund, what triggers
+    automatic vs manual review.
+  cancellations: >
+    TODO — e.g. notice period, early termination fees, retention offers.
+  billing_disputes: >
+    TODO — e.g. how disputed charges are investigated, timelines.
+  data_privacy: >
+    TODO — what account data support agents can/cannot access or share.
+  service_outages: >
+    TODO — SLA credits, how outages are communicated.
+  device_warranty: >
+    TODO — warranty length, what's covered, replacement process.
+
+support_channels:
+  - web_chat
+  - email
+  - phone

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint 1 Guide — Acme Telecom Support Agent</title>
+<style>
+  :root{
+    --bg:#fbfaf9; --panel:#ffffff; --ink:#1c1a17; --muted:#6b6560;
+    --line:#e5e0da; --accent:#8a5a2b; --accent-soft:#f5ede4;
+    --ok:#2f6b4f; --warn:#8a6100; --bad:#9b3232;
+    --code-bg:#f4f1ed;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:250px 1fr;gap:44px}
+  nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:34px 0 40px}
+  nav h4{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:22px 0 9px}
+  nav a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;padding:4px 10px;border-left:2px solid var(--line);line-height:1.4}
+  nav a:hover{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+  main{padding:34px 0 130px;min-width:0}
+  header.hero{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+  h1{font-size:31px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  h2{font-size:23px;margin:52px 0 6px;letter-spacing:-.015em;scroll-margin-top:22px}
+  h2 .num{color:var(--accent);font-weight:400;margin-right:9px}
+  h3{font-size:17.5px;margin:32px 0 8px;scroll-margin-top:22px}
+  h4{font-size:15px;margin:22px 0 6px;color:var(--ink)}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px}
+  li{margin:6px 0}
+  code{background:var(--code-bg);padding:1.5px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.2px}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:15px 17px;overflow-x:auto;margin:14px 0}
+  pre code{background:none;padding:0;font-size:12.8px;line-height:1.6}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:var(--accent-soft);font-weight:600;font-size:13px}
+  td code{font-size:12.4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px 20px;margin:16px 0}
+  .note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:13px 17px;margin:16px 0}
+  .warn{border-left:3px solid var(--warn);background:#fdf6e3;border-radius:0 8px 8px 0;padding:13px 17px;margin:16px 0}
+  .danger{border-left:3px solid var(--bad);background:#fdf0f0;border-radius:0 8px 8px 0;padding:13px 17px;margin:16px 0}
+  .good{border-left:3px solid var(--ok);background:#eef6f1;border-radius:0 8px 8px 0;padding:13px 17px;margin:16px 0}
+  .note p:first-child,.warn p:first-child,.danger p:first-child,.good p:first-child{margin-top:0}
+  .note p:last-child,.warn p:last-child,.danger p:last-child,.good p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding:2.5px 8px;border-radius:20px;font-weight:600;vertical-align:middle}
+  .t-you{background:#e4eefb;color:#1f4d80}
+  .t-done{background:#e6f2ea;color:var(--ok)}
+  .t-todo{background:#fbeee4;color:var(--accent)}
+  .t-broken{background:#fbe6e6;color:var(--bad)}
+  hr{border:none;border-top:1px solid var(--line);margin:44px 0}
+  .lead{font-size:17px;color:#3a3733}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0}nav{position:static;max-height:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h4>Orientation</h4>
+  <a href="#state">Where the project stands</a>
+  <a href="#bigpicture">The big picture</a>
+  <h4>Part 1 — The scaffold</h4>
+  <a href="#f-pyproject">pyproject.toml</a>
+  <a href="#f-env">.env &amp; config.py</a>
+  <a href="#f-llm">llm_client.py</a>
+  <a href="#f-db">db/models.py &amp; seed.py</a>
+  <a href="#f-schemas">The Pydantic schemas</a>
+  <a href="#f-gen">The two generators</a>
+  <a href="#f-scripts">scripts, tests, CI</a>
+  <h4>Part 2 — OpenRouter</h4>
+  <a href="#or-why">What changed &amp; why</a>
+  <a href="#or-schema">The strict-schema trick</a>
+  <a href="#or-fix">Unbreaking your venv</a>
+  <h4>Part 3 — Step 3</h4>
+  <a href="#s3-data">What Bitext contains</a>
+  <a href="#s3-gap">The telecom gap</a>
+  <a href="#s3-map">The mapping table</a>
+  <a href="#s3-do">What to write</a>
+  <h4>Part 4 — Step 5 (KB)</h4>
+  <a href="#s5-topics">Building TOPICS</a>
+  <a href="#s5-prompt">The system prompt</a>
+  <a href="#s5-quality">Quality gates</a>
+  <h4>Part 5 — Step 6 (convos)</h4>
+  <a href="#s6-matrix">The scenario matrix</a>
+  <a href="#s6-ground">Ground truth</a>
+  <a href="#s6-db">Grounding in real rows</a>
+  <a href="#s6-validate">Validation</a>
+  <h4>Wrap-up</h4>
+  <a href="#checklist">Your checklist</a>
+</nav>
+<main>
+
+<header class="hero">
+  <h1>Sprint 1 — Foundations &amp; Synthetic Company</h1>
+  <p class="sub">Acme Telecom Support Agent · a plain-language walkthrough of the scaffold, the OpenRouter switch, and the three tasks that are yours to build.</p>
+</header>
+
+<h2 id="state"><span class="num">§</span>Where the project stands right now</h2>
+
+<p class="lead">The honest state of the repo, including one thing that is currently broken.</p>
+
+<table>
+<tr><th>Thing</th><th>Status</th><th>Notes</th></tr>
+<tr><td>Repo + package structure</td><td><span class="tag t-done">Working</span></td><td><code>pip install -e .</code> succeeded, imports resolve</td></tr>
+<tr><td>Database models + seeder</td><td><span class="tag t-done">Working</span></td><td>Verified: 500 customers, 764 orders, 1133 line items, 501 subscriptions</td></tr>
+<tr><td>Pydantic schemas + tests</td><td><span class="tag t-done">Working</span></td><td><code>pytest -q</code> gave 2 passed</td></tr>
+<tr><td>Bitext dataset</td><td><span class="tag t-done">Downloaded</span></td><td>26,872 rows at <code>data/raw/bitext.csv</code></td></tr>
+<tr><td>LLM client (OpenRouter)</td><td><span class="tag t-broken">Broken</span></td><td>Code imports <code>openai</code>, venv still has <code>anthropic</code> — see Part 2</td></tr>
+<tr><td><code>config/intents.yaml</code></td><td><span class="tag t-todo">Your turn</span></td><td>Draft only — Part 3</td></tr>
+<tr><td><code>company.yaml</code> policies</td><td><span class="tag t-todo">Your turn</span></td><td>All 6 policy fields say TODO</td></tr>
+<tr><td>KB generation logic</td><td><span class="tag t-you">Your turn</span></td><td>Plumbing done, content strategy empty — Part 4</td></tr>
+<tr><td>Conversation generation logic</td><td><span class="tag t-you">Your turn</span></td><td>Plumbing done, content strategy empty — Part 5</td></tr>
+</table>
+
+<div class="danger">
+<p><strong>The one broken thing.</strong> The LLM client was rewritten to use OpenRouter and <code>pyproject.toml</code> now lists <code>openai</code> instead of <code>anthropic</code> — but the reinstall never ran. So the code imports a package your virtualenv does not have. Anything touching the LLM client will fail with a <code>ModuleNotFoundError</code>. The one-line fix is in <a href="#or-fix">Part 2</a>, and it is yours to run.</p>
+</div>
+
+<h2 id="bigpicture"><span class="num">§</span>The big picture: what Sprint 1 is actually for</h2>
+
+<p>Every later sprint eats something Sprint 1 produces. That is why the data work comes first, and why quality here compounds:</p>
+
+<table>
+<tr><th>Sprint 1 output</th><th>Consumed by</th><th>Why it matters</th></tr>
+<tr><td>Help-center articles</td><td>Sprint 2 (retrieval), Sprint 3 (RAG)</td><td>These <em>are</em> your search corpus. Thin or repetitive articles make retrieval metrics meaningless.</td></tr>
+<tr><td>Customer/order/subscription DB</td><td>Sprint 4 (MCP tools)</td><td>Your tools query this. No DB means nothing for a <code>lookup_order</code> tool to return.</td></tr>
+<tr><td>Intent taxonomy</td><td>Sprint 5 (routing), Sprint 7 (classifier)</td><td>The router's label set. Changing it later invalidates trained models and evals.</td></tr>
+<tr><td>Conversations + ground truth</td><td>Sprint 8 (evals) — the whole sprint</td><td>Your gold set. Every resolution-rate number you quote comes from measuring against these labels.</td></tr>
+</table>
+
+<div class="note">
+<p><strong>The one thing to internalize:</strong> the <code>ground_truth</code> field on your conversations is the most valuable artifact in Sprint 1. Everything else can be regenerated cheaply. If your ground truth is wrong, every metric in Sprint 8 measures noise — and you will not be able to defend your numbers in an interview.</p>
+</div>
+
+<hr>
+
+<h2 id="f-pyproject"><span class="num">1.1</span>pyproject.toml — what makes <code>import acme_support</code> work</h2>
+
+<p>This file does two jobs: it lists dependencies, and it tells Python your code lives in <code>src/</code>.</p>
+
+<pre><code>[project]
+name = "acme-support"
+requires-python = "&gt;=3.10"
+dependencies = [
+    "openai&gt;=1.40",      # OpenRouter talks the OpenAI protocol
+    "pydantic&gt;=2.7",     # schemas + validation
+    "pyyaml&gt;=6.0",       # reads config/*.yaml
+    "python-dotenv&gt;=1.0",# reads .env
+    "sqlalchemy&gt;=2.0",   # database ORM
+    "faker&gt;=25.0",       # fake customer names/emails/dates
+    "datasets&gt;=2.19",    # HuggingFace downloader
+    "pandas&gt;=2.2",       # inspecting the Bitext CSV
+    "pytest&gt;=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]</code></pre>
+
+<h4>Why <code>src/</code> layout and <code>pip install -e .</code>?</h4>
+<p>Without this, <code>import acme_support</code> only works when your terminal happens to sit in the right folder — and breaks the moment pytest or a script runs from elsewhere. The <code>-e</code> ("editable") flag installs a <em>pointer</em> to your source folder rather than a copy, so edits take effect instantly with no reinstall. The <code>src/</code> layout additionally guarantees you are testing the <em>installed</em> package, not accidentally importing loose files from the working directory — a classic source of "works on my machine" bugs.</p>
+
+<h2 id="f-env"><span class="num">1.2</span>.env, .env.example, and config.py — secrets and settings</h2>
+
+<p>Three files cooperate here:</p>
+
+<table>
+<tr><th>File</th><th>In git?</th><th>Purpose</th></tr>
+<tr><td><code>.env.example</code></td><td>Yes</td><td>A <em>template</em> with blank values. Documents what settings exist.</td></tr>
+<tr><td><code>.env</code></td><td><strong>No</strong> (gitignored)</td><td>Your real API key. Never committed.</td></tr>
+<tr><td><code>config.py</code></td><td>Yes</td><td>Reads <code>.env</code> and hands typed settings to the rest of the code.</td></tr>
+</table>
+
+<p>Current <code>.env.example</code>:</p>
+<pre><code>OPENROUTER_API_KEY=
+LLM_MODEL=anthropic/claude-sonnet-4.5
+DATABASE_URL=sqlite:///data/db/acme_support.db</code></pre>
+
+<p>And the loader:</p>
+<pre><code>ROOT_DIR = Path(__file__).resolve().parents[2]   # walks up to repo root
+load_dotenv(ROOT_DIR / ".env")                    # loads .env into os.environ
+
+@dataclass(frozen=True)
+class Settings:
+    openrouter_api_key: str | None
+    llm_model: str
+    database_url: str</code></pre>
+
+<p>Three details worth understanding:</p>
+<ul>
+  <li><code>parents[2]</code> walks up from <code>src/acme_support/config.py</code> to the repo root, so paths work no matter where you run scripts from.</li>
+  <li><code>frozen=True</code> makes Settings immutable — nothing can accidentally reassign your model mid-run and make a generation batch inconsistent.</li>
+  <li><code>load_company_config()</code> and <code>load_intents_config()</code> read the YAML files. Everything downstream imports these instead of hardcoding company facts, which is what lets you change the company and regenerate everything.</li>
+</ul>
+
+<div class="warn">
+<p><strong>Do this now:</strong> <code>copy .env.example .env</code> then paste your key from <a href="https://openrouter.ai/keys">openrouter.ai/keys</a>. The <code>.gitignore</code> already excludes <code>.env</code>, so your key cannot be committed by accident.</p>
+</div>
+
+<h2 id="f-llm"><span class="num">1.3</span>llm_client.py — the one place that talks to a model</h2>
+
+<p>Every LLM call in the project funnels through this file. That centralization is deliberate: when you add logging, cost tracking, or an LLM proxy in Sprint 7, you change one file instead of hunting calls across the codebase.</p>
+
+<p>It exposes three things:</p>
+
+<h4>1. <code>get_client()</code> — a lazily-created, reused client</h4>
+<pre><code>_client: OpenAI | None = None
+
+def get_client() -> OpenAI:
+    global _client
+    if _client is None:
+        _client = OpenAI(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=settings.openrouter_api_key,
+        )
+    return _client</code></pre>
+<p>Built once and cached, so 2,000 generation calls reuse one HTTP connection pool instead of opening 2,000. It also raises a clear error if your key is missing, rather than failing cryptically on the first request.</p>
+
+<h4>2. <code>generate_structured()</code> — ask for JSON, get a validated Python object</h4>
+<p>This is the workhorse. You give it a system prompt, a user prompt, and a Pydantic class; you get back an instance of that class. No manual JSON parsing anywhere in your generators.</p>
+<pre><code>article = generate_structured(
+    system=SYSTEM_PROMPT,        # fixed instructions, reused every call
+    user="Write an article about: How to reset your password",
+    schema=Article,              # a Pydantic model
+)
+article.title          # already a str
+article.related_intents # already a list[str]</code></pre>
+<p>It retries up to 3 times with exponential backoff (1s, 2s, 4s), which covers both flaky networks and the occasional model that returns malformed JSON. Over a 2,000-call batch, some failures are guaranteed — this is what stops one hiccup from killing a long run.</p>
+
+<h4>3. <code>generate_many()</code> — run calls in parallel</h4>
+<pre><code>articles = generate_many(TOPICS, generate_one, max_workers=8)</code></pre>
+<p>This matters more than it looks. 2,000 conversations at ~8 seconds each is <strong>4.5 hours serially</strong>, versus roughly <strong>35 minutes</strong> at 8 workers. It preserves input order and, by default, skips failed items with a printed warning rather than aborting the batch.</p>
+
+<div class="note">
+<p><strong>Concept — system vs. user prompt.</strong> The system prompt holds the instructions that are identical on every call ("you are a technical writer for Acme Telecom, here are the products and policies"). The user prompt holds only what varies ("write about password resets"). Keeping that split clean matters for cost: providers that support prompt caching can reuse the large unchanging prefix across calls instead of reprocessing it 300 times.</p>
+</div>
+
+<h2 id="f-db"><span class="num">1.4</span>db/models.py and db/seed.py — the fake company's records</h2>
+
+<p><code>models.py</code> defines six tables as Python classes. SQLAlchemy turns them into real SQL tables:</p>
+
+<table>
+<tr><th>Table</th><th>Holds</th><th>Used in Sprint 4 by</th></tr>
+<tr><td><code>customers</code></td><td>name, email, phone, signup date, plan tier</td><td>identity lookup, account tools</td></tr>
+<tr><td><code>products</code></td><td>the 6 SKUs from <code>company.yaml</code></td><td>plan-change tools</td></tr>
+<tr><td><code>orders</code></td><td>date, status, total</td><td><code>lookup_order</code>, <code>cancel_order</code></td></tr>
+<tr><td><code>order_items</code></td><td>line items linking orders to products</td><td>refund amount calculation</td></tr>
+<tr><td><code>subscriptions</code></td><td>active/cancelled/paused, auto-renew flag</td><td><code>change_plan</code>, <code>cancel_subscription</code></td></tr>
+<tr><td><code>tickets</code></td><td>past support contacts</td><td>conversation memory, repeat-contact detection</td></tr>
+</table>
+
+<p>A couple of design choices worth noticing:</p>
+<ul>
+  <li><strong>Products are read from <code>company.yaml</code>, not hardcoded.</strong> Edit the YAML, re-seed, and orders automatically reference the new products. One source of truth.</li>
+  <li><strong>Order status is deliberately messy</strong> — a random mix of <code>placed</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>, <code>refunded</code>. If every order were <code>delivered</code>, your Sprint 4 refund tool would never hit the "already refunded" branch and you would never test it.</li>
+  <li><strong>Subscription status is weighted</strong> (<code>active</code> appears 3× in the choice list) so most customers look normal while a realistic minority are cancelled or paused.</li>
+  <li><strong>Dates are causally consistent</strong> — an order date is always generated between the customer's signup date and today, never before signup.</li>
+</ul>
+
+<p>Already verified working: 500 customers, 6 products, 764 orders, 1,133 order items, 501 subscriptions.</p>
+
+<h2 id="f-schemas"><span class="num">1.5</span>The Pydantic schemas — your data contracts</h2>
+
+<p>A Pydantic model is a class that describes a shape and enforces it. Two jobs here: it becomes the JSON Schema sent to the model to constrain output, and it validates whatever comes back.</p>
+
+<pre><code>class Article(BaseModel):
+    title: str
+    category: str
+    tags: list[str]
+    related_intents: list[str]
+    body_markdown: str</code></pre>
+
+<p>And the conversation side, which nests three models:</p>
+
+<pre><code>class Turn(BaseModel):
+    role: str        # "customer" or "agent"
+    content: str
+
+class GroundTruth(BaseModel):
+    intent: str
+    required_tools: list[str]
+    correct_resolution: str
+    should_escalate_to_human: bool = False
+
+class Conversation(BaseModel):
+    persona: str
+    intent: str
+    difficulty: str
+    turns: list[Turn]
+    ground_truth: GroundTruth</code></pre>
+
+<p>The <code>Field(description=...)</code> text on these fields is not a code comment — it is serialized into the JSON Schema and the model reads it. Improving those descriptions is a real, cheap lever on output quality.</p>
+
+<h2 id="f-gen"><span class="num">1.6</span>The two generators — plumbing done, strategy empty</h2>
+
+<p>Both <code>kb/generate_articles.py</code> and <code>conversations/generate_conversations.py</code> follow the same shape:</p>
+
+<ol>
+  <li>A list of things to generate — <code>TOPICS</code> / <code>SCENARIOS</code> — currently <strong>empty</strong>.</li>
+  <li>A <code>SYSTEM_PROMPT</code> template — currently a <strong>TODO placeholder</strong>.</li>
+  <li>A <code>build_system_prompt()</code> that injects company context into the template. <span class="tag t-done">done</span></li>
+  <li>A per-item function calling <code>generate_structured</code>. <span class="tag t-done">done</span></li>
+  <li>A <code>main()</code> that loops, saves numbered JSON files, prints progress. <span class="tag t-done">done</span></li>
+</ol>
+
+<p>Both guard against running empty:</p>
+<pre><code>if not TOPICS:
+    raise SystemExit("TOPICS is empty — fill it in before running.")</code></pre>
+
+<p>Parts 4 and 5 of this guide are entirely about filling in items 1 and 2.</p>
+
+<h2 id="f-scripts"><span class="num">1.7</span>scripts/, tests/, and CI</h2>
+
+<p><strong>scripts/</strong> are thin entry points — the real logic lives in the package so it stays importable and testable:</p>
+<table>
+<tr><td><code>download_bitext.py</code></td><td>Pulls the HuggingFace dataset, saves CSV, prints intent counts</td><td><span class="tag t-done">already run</span></td></tr>
+<tr><td><code>init_db.py</code></td><td>Creates tables and seeds them</td><td><span class="tag t-done">verified</span></td></tr>
+<tr><td><code>run_generate_kb.py</code></td><td>Runs article generation</td><td><span class="tag t-todo">needs TOPICS</span></td></tr>
+<tr><td><code>run_generate_conversations.py</code></td><td>Runs conversation generation</td><td><span class="tag t-todo">needs SCENARIOS</span></td></tr>
+</table>
+
+<p><strong>tests/test_schemas.py</strong> currently does round-trip checks: build an object, serialize to JSON, parse back, assert equality. That sounds trivial but it catches the real failure mode — a schema change that silently breaks previously generated data files. As you add Sprint 2+ code, this is where regression tests accumulate.</p>
+
+<p><strong>.github/workflows/ci.yml</strong> runs install + pytest on every push. Right now that is a small win; by Sprint 8 this file is where your <em>eval regression gate</em> lives — the thing that fails the build when a prompt change drops resolution rate. Worth having wired from day one.</p>
+
+<hr>
+
+<h2 id="or-why"><span class="num">2.1</span>OpenRouter — what changed and why</h2>
+
+<p>OpenRouter is a single API that fronts many providers. One key, one billing account, and you switch between Claude, GPT, Gemini, Llama, or DeepSeek by changing a model string. For this project that is genuinely useful: Sprint 8 asks you to compare model variants, and Sprint 7 asks you to build LLM routing. Doing that through one API is much less work.</p>
+
+<p>The catch: OpenRouter speaks the <strong>OpenAI protocol</strong>, not the Anthropic one. So four files changed:</p>
+
+<table>
+<tr><th>File</th><th>Before</th><th>After</th></tr>
+<tr><td><code>pyproject.toml</code></td><td><code>anthropic&gt;=0.40</code></td><td><code>openai&gt;=1.40</code></td></tr>
+<tr><td><code>.env.example</code></td><td><code>ANTHROPIC_API_KEY</code></td><td><code>OPENROUTER_API_KEY</code></td></tr>
+<tr><td><code>config.py</code></td><td><code>anthropic_api_key</code>, model <code>claude-sonnet-5</code></td><td><code>openrouter_api_key</code>, model <code>anthropic/claude-sonnet-4.5</code></td></tr>
+<tr><td><code>llm_client.py</code></td><td><code>client.messages.parse()</code></td><td><code>client.chat.completions.create()</code> + <code>response_format</code></td></tr>
+</table>
+
+<h4>The API shape difference</h4>
+<p>Anthropic keeps the system prompt as a separate top-level argument. OpenAI-protocol APIs put it as the first message with <code>role: "system"</code>:</p>
+
+<pre><code># Anthropic style (before)
+client.messages.parse(
+    system=system_text,
+    messages=[{"role": "user", "content": user_text}],
+    output_format=Article,
+)
+
+# OpenAI/OpenRouter style (now)
+client.chat.completions.create(
+    messages=[
+        {"role": "system", "content": system_text},
+        {"role": "user",   "content": user_text},
+    ],
+    response_format={"type": "json_schema", "json_schema": {...}},
+)</code></pre>
+
+<div class="warn">
+<p><strong>One thing you lost in the switch.</strong> The Anthropic version used explicit prompt caching (<code>cache_control</code>) on the system prompt. OpenRouter handles caching differently — automatic for some providers, requiring provider-specific fields for others. For a few hundred article calls the cost difference is small, but if you scale conversation generation up, look into OpenRouter's caching docs for whichever provider you settle on.</p>
+</div>
+
+<h4>Picking a model</h4>
+<p>The default is <code>anthropic/claude-sonnet-4.5</code>. Whatever you choose, verify on its <a href="https://openrouter.ai/models">openrouter.ai/models</a> page that <strong>Supported Parameters includes <code>response_format</code></strong> — without it, structured output silently degrades to "model tries its best at JSON" and your validation retries will burn money. Cheaper options worth testing: <code>openai/gpt-4o-mini</code>, <code>google/gemini-2.0-flash-001</code>, <code>deepseek/deepseek-chat</code>.</p>
+
+<h2 id="or-schema"><span class="num">2.2</span>The strict-schema trick — the subtle part</h2>
+
+<p>This is the least obvious code in the file and worth understanding, because you will hit it again.</p>
+
+<p>Strict JSON-schema mode has two requirements that Pydantic does <em>not</em> satisfy by default:</p>
+<ol>
+  <li>Every object must have <code>"additionalProperties": false</code> (no extra keys allowed).</li>
+  <li>Every property must be listed in <code>"required"</code> — even ones with defaults.</li>
+</ol>
+
+<p>Pydantic omits both. So <code>_strict_schema()</code> generates the schema and then walks it recursively, patching every object node:</p>
+
+<pre><code>def patch(node: dict) -> None:
+    if node.get("type") == "object" or "properties" in node:
+        node["additionalProperties"] = False
+        if "properties" in node:
+            node["required"] = list(node["properties"].keys())
+    # then recurse into every nested dict and list...
+
+patch(root)
+for definition in root.get("$defs", {}).values():
+    patch(definition)</code></pre>
+
+<p>That <code>$defs</code> loop is the easy-to-miss bit. When one model nests another — <code>Conversation</code> contains <code>Turn</code> and <code>GroundTruth</code> — Pydantic does not inline them. It puts them in a <code>$defs</code> section and references them by pointer. Patching only the root would leave the nested models unpatched, and the API would reject the request. Skipping that loop is exactly the kind of bug that costs an hour.</p>
+
+<div class="note">
+<p><strong>Side effect to know about:</strong> forcing every field into <code>required</code> means optional fields stop being optional. <code>should_escalate_to_human</code> has a default of <code>False</code>, but under strict mode the model must always emit it explicitly. That is fine here — arguably better, since it forces a real decision instead of a silent default — but remember it if you later add a field you genuinely want optional.</p>
+</div>
+
+<h2 id="or-fix"><span class="num">2.3</span>Unbreaking your venv — run this</h2>
+
+<pre><code>cd "C:\Users\shaba\Documents\extra project\Customer Support Agent"
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m pytest -q</code></pre>
+
+<p>The install reads the updated <code>pyproject.toml</code> and pulls in <code>openai</code>. Expect <code>2 passed</code>. Then verify the client actually reaches OpenRouter — put your key in <code>.env</code> first:</p>
+
+<pre><code>.venv\Scripts\python.exe -c "from acme_support.llm_client import get_client; print(get_client())"</code></pre>
+
+<p>If that prints an OpenAI client object rather than raising, your key is loading correctly.</p>
+
+<hr>
+
+<h2 id="s3-data"><span class="num">3.1</span>Step 3, part one: what Bitext actually contains</h2>
+
+<p>The download is done — 26,872 rows at <code>data/raw/bitext.csv</code>, with columns <code>flags</code>, <code>instruction</code>, <code>category</code>, <code>intent</code>, <code>response</code>. The <code>instruction</code> column is the customer utterance; <code>response</code> is a template agent reply using <code>{{Placeholder}}</code> tokens.</p>
+
+<p>Here are the real numbers, which are what you reconcile against:</p>
+
+<table>
+<tr><th>Category</th><th>Rows</th><th>Intents inside it</th></tr>
+<tr><td>ACCOUNT</td><td>5,986</td><td>create_account, delete_account, edit_account, switch_account, registration_problems, recover_password</td></tr>
+<tr><td>ORDER</td><td>3,988</td><td>place_order, cancel_order, change_order, track_order</td></tr>
+<tr><td>REFUND</td><td>2,992</td><td>get_refund, track_refund, check_refund_policy</td></tr>
+<tr><td>INVOICE</td><td>1,999</td><td>check_invoice, get_invoice</td></tr>
+<tr><td>CONTACT</td><td>1,999</td><td>contact_customer_service, contact_human_agent</td></tr>
+<tr><td>PAYMENT</td><td>1,998</td><td>check_payment_methods, payment_issue</td></tr>
+<tr><td>FEEDBACK</td><td>1,997</td><td>complaint, review</td></tr>
+<tr><td>DELIVERY</td><td>1,994</td><td>delivery_period, delivery_options</td></tr>
+<tr><td>SHIPPING</td><td>1,970</td><td>set_up_shipping_address, change_shipping_address</td></tr>
+<tr><td>SUBSCRIPTION</td><td>999</td><td>newsletter_subscription</td></tr>
+<tr><td>CANCEL</td><td>950</td><td>check_cancellation_fee</td></tr>
+</table>
+
+<p>27 intents, each with roughly 950–1,000 examples. That balance is convenient for training a classifier in Sprint 7 — though note it is <em>unrealistically</em> balanced, which matters for Part 5.</p>
+
+<h2 id="s3-gap"><span class="num">3.2</span>The telecom gap — the actual design problem</h2>
+
+<div class="warn">
+<p><strong>The core issue:</strong> Bitext is a generic <strong>e-commerce/retail</strong> taxonomy. It has shipping addresses, delivery windows, and newsletter subscriptions. Acme Telecom is a <strong>telecom</strong> company — it has outages, data caps, number portability, SIM activation, and early-termination fees. Neither list is a subset of the other.</p>
+</div>
+
+<p>You have three options, and picking well is the whole exercise:</p>
+
+<table>
+<tr><th>Option</th><th>Trade-off</th></tr>
+<tr><td><strong>A.</strong> Adopt Bitext's 27 intents as-is</td><td>Every intent gets ~1,000 real utterances. But your "telecom company" would have no outage or plan-change intent, which is absurd and shows in a demo.</td></tr>
+<tr><td><strong>B.</strong> Invent a pure telecom taxonomy, ignore Bitext</td><td>Realistic domain, but you throw away 26,872 rows of genuine human phrasing and your data is 100% synthetic — much weaker as a portfolio claim.</td></tr>
+<tr><td><strong>C.</strong> Map what overlaps, add what is missing <span class="tag t-done">recommended</span></td><td>Keeps real utterances where they exist, adds telecom-specific intents as synthetic-only, and tracks which is which.</td></tr>
+</table>
+
+<p>Option C is recommended, and the key move is <strong>recording provenance per intent</strong>. Add two fields to each entry: <code>bitext_intent</code> (which Bitext intent supplies real utterances, or null) and <code>source</code> (<code>bitext</code> or <code>synthetic</code>). That way, when you generate conversations in Part 5, you can seed real phrasing where you have it — and when you report results in Sprint 10, you can honestly say which slice of your eval set was grounded in real customer language.</p>
+
+<h2 id="s3-map"><span class="num">3.3</span>A suggested mapping</h2>
+
+<p>Work through all 27 Bitext intents and make an explicit keep/rename/drop decision. Here is a starting point — <strong>disagree with it where you have a reason</strong>, that judgment is the point of the exercise:</p>
+
+<h4>Direct keeps (rename for telecom voice)</h4>
+<table>
+<tr><th>Bitext intent</th><th>Your intent</th><th>Note</th></tr>
+<tr><td><code>recover_password</code></td><td><code>reset_password</code></td><td>Universal</td></tr>
+<tr><td><code>create_account</code></td><td><code>create_account</code></td><td>Signing up for service</td></tr>
+<tr><td><code>delete_account</code></td><td><code>close_account</code></td><td>Telecom voice</td></tr>
+<tr><td><code>edit_account</code></td><td><code>update_account_info</code></td><td>Address, contact details</td></tr>
+<tr><td><code>registration_problems</code></td><td><code>registration_problems</code></td><td>Signup failures</td></tr>
+<tr><td><code>track_order</code></td><td><code>check_order_status</code></td><td>Device shipments — telecoms do ship phones</td></tr>
+<tr><td><code>cancel_order</code></td><td><code>cancel_order</code></td><td>Direct</td></tr>
+<tr><td><code>change_order</code></td><td><code>change_order</code></td><td>Direct</td></tr>
+<tr><td><code>place_order</code></td><td><code>place_order</code></td><td>New device or line</td></tr>
+<tr><td><code>get_refund</code></td><td><code>request_refund</code></td><td>Direct</td></tr>
+<tr><td><code>track_refund</code></td><td><code>track_refund</code></td><td>Direct</td></tr>
+<tr><td><code>check_refund_policy</code></td><td><code>check_refund_policy</code></td><td>Pure KB, no tool — good RAG test case</td></tr>
+<tr><td><code>check_invoice</code></td><td><code>explain_invoice</code></td><td>"Why is my bill high?" — very telecom</td></tr>
+<tr><td><code>get_invoice</code></td><td><code>get_invoice</code></td><td>Direct</td></tr>
+<tr><td><code>payment_issue</code></td><td><code>payment_issue</code></td><td>Failed autopay</td></tr>
+<tr><td><code>check_payment_methods</code></td><td><code>update_payment_method</code></td><td>Direct</td></tr>
+<tr><td><code>check_cancellation_fee</code></td><td><code>check_early_termination_fee</code></td><td>Excellent telecom fit — contract ETFs</td></tr>
+<tr><td><code>complaint</code></td><td><code>complaint</code></td><td>Keep separate from review</td></tr>
+<tr><td><code>review</code></td><td><code>leave_feedback</code></td><td>Distinct from complaint</td></tr>
+<tr><td><code>set_up_shipping_address</code></td><td><code>set_shipping_address</code></td><td>Device delivery</td></tr>
+<tr><td><code>change_shipping_address</code></td><td><code>change_shipping_address</code></td><td>Device delivery</td></tr>
+<tr><td><code>delivery_period</code></td><td><code>delivery_period</code></td><td>Device ETA</td></tr>
+<tr><td><code>delivery_options</code></td><td><code>delivery_options</code></td><td>Device shipping choices</td></tr>
+</table>
+
+<h4>Needs a decision</h4>
+<table>
+<tr><th>Bitext intent</th><th>Issue</th><th>Suggestion</th></tr>
+<tr><td><code>newsletter_subscription</code></td><td>Telecoms do not really have newsletters</td><td>Reframe as <code>manage_communication_preferences</code> — marketing opt-in/out. Real utterances still transfer reasonably.</td></tr>
+<tr><td><code>switch_account</code></td><td>Ambiguous in telecom</td><td>Either drop, or reframe as <code>transfer_account_ownership</code> (a genuine telecom flow).</td></tr>
+<tr><td><code>contact_customer_service</code><br><code>contact_human_agent</code></td><td>Not really user intents — they are <em>escalation signals</em></td><td>Collapse into one <code>request_human_agent</code>. <strong>This is important:</strong> ~2,000 real utterances of people asking for a human is exactly your Sprint 5 handoff trigger training data. Do not discard it.</td></tr>
+</table>
+
+<h4>Missing — telecom intents with no Bitext equivalent</h4>
+<p>These must be <code>source: synthetic</code>. Without them your "telecom support agent" is not credible:</p>
+<ul>
+  <li><code>report_outage</code> — service down in an area</li>
+  <li><code>troubleshoot_connectivity</code> — slow/no internet (multi-step diagnostic; great Sprint 5 procedure)</li>
+  <li><code>troubleshoot_device</code> — phone or router problems</li>
+  <li><code>change_plan</code> — upgrade/downgrade (has a retention-offer branch)</li>
+  <li><code>check_data_usage</code> — "why did I get a data warning?"</li>
+  <li><code>add_remove_line</code> — family plan management</li>
+  <li><code>roaming_international</code> — travel plans and charges</li>
+  <li><code>port_number</code> — number portability in or out (very telecom, very multi-step)</li>
+  <li><code>sim_activation</code> — activating a new SIM or eSIM</li>
+  <li><code>suspend_service</code> — lost/stolen phone, or travel hold</li>
+  <li><code>request_device_replacement</code> — warranty claim</li>
+</ul>
+
+<p>That lands you around 34–36 intents: roughly 23 backed by real data, roughly 11 synthetic-only. A defensible mix.</p>
+
+<h2 id="s3-do"><span class="num">3.4</span>What to actually write</h2>
+
+<p>Rewrite <code>config/intents.yaml</code> with richer entries. Suggested shape:</p>
+
+<pre><code>intents:
+  - name: check_early_termination_fee
+    category: billing
+    source: bitext                     # bitext | synthetic
+    bitext_intent: check_cancellation_fee   # null if synthetic
+    requires_tool: true
+    tools: [lookup_subscription, calculate_etf]
+    description: &gt;
+      Customer wants to know what they will be charged for
+      ending a contract early.
+    escalate_if: &gt;
+      Customer disputes the fee amount or requests a waiver.
+
+  - name: report_outage
+    category: technical_support
+    source: synthetic
+    bitext_intent: null
+    requires_tool: true
+    tools: [check_outage_status]
+    description: &gt;
+      Customer reports loss of service and wants to know
+      cause and restoration time.
+    escalate_if: &gt;
+      Outage is not in the system and the customer reports
+      a safety-critical situation.</code></pre>
+
+<p>Why the extra fields earn their keep:</p>
+<ul>
+  <li><code>source</code> + <code>bitext_intent</code> — lets the conversation generator pull real utterances for grounded intents (Part 5), and lets you report honestly on data provenance.</li>
+  <li><code>tools</code> — you are writing the Sprint 4 tool inventory now, for free, while the domain is fresh in your head.</li>
+  <li><code>description</code> — drops straight into generation prompts and classifier prompts.</li>
+  <li><code>escalate_if</code> — becomes your Sprint 5 handoff rules and your Sprint 8 escalation labels.</li>
+</ul>
+
+<p>While you are in config: fill in the six <code>policies</code> TODOs in <code>company.yaml</code>. Be <strong>specific and numeric</strong> — "refunds within 30 days of the billing date, prorated for partial months, auto-approved under $50, manual review above" — because generated articles can only be as concrete as the policy they are grounded in. Vague policy in, vague articles out, and vague articles make retrieval evaluation mushy.</p>
+
+<div class="good">
+<p><strong>Sanity check before moving on:</strong> for every intent, ask "could a support agent actually resolve this with the data in my database?" If an intent needs a table you do not have (say <code>check_data_usage</code> needs usage records), either add the table to <code>models.py</code> or drop the intent. An intent your tools can never satisfy will poison your Sprint 8 resolution metrics.</p>
+</div>
+
+<hr>
+
+<h2 id="s5-topics"><span class="num">4.1</span>Step 5, part one: building the TOPICS list</h2>
+
+<p>Goal: 150–300 articles that cover every intent, at varying levels of specificity, without being 300 rewordings of the same thing.</p>
+
+<h4>Think in a coverage matrix</h4>
+<p>Rather than free-associating topics, cross your intents against <em>article types</em>. Most help centers contain five kinds of article:</p>
+
+<table>
+<tr><th>Article type</th><th>Answers</th><th>Example for <code>change_plan</code></th></tr>
+<tr><td>How-to</td><td>"How do I do X?"</td><td>How to upgrade your mobile plan in the Acme app</td></tr>
+<tr><td>Policy explainer</td><td>"What are the rules?"</td><td>When plan changes take effect and how proration works</td></tr>
+<tr><td>Troubleshooting</td><td>"Why isn't X working?"</td><td>Why your plan change did not apply to this month's bill</td></tr>
+<tr><td>Concept</td><td>"What is X?"</td><td>Understanding data caps, throttling, and fair-use limits</td></tr>
+<tr><td>FAQ</td><td>Short, high-frequency</td><td>Can I change plans mid-cycle?</td></tr>
+</table>
+
+<p>35 intents × 5 types = 175 candidate topics, which is right in the target range. Not every cell makes sense — skip the ones that do not.</p>
+
+<h4>How to produce the list</h4>
+<p>Three approaches, in increasing order of effort and quality:</p>
+<ol>
+  <li><strong>Hand-write it.</strong> Most control, several hours of work.</li>
+  <li><strong>Generate programmatically</strong> by looping intents × types and templating titles. Fast, but titles come out formulaic and similar-sounding — which hurts you in Sprint 2, since near-identical titles make retrieval look artificially easy.</li>
+  <li><strong>Generate with an LLM, then curate by hand.</strong> <span class="tag t-done">recommended</span> One call per intent asking for 5 article titles a real telecom help center would have, then read the combined list, delete duplicates, and fix anything odd. An hour of work for far better variety.</li>
+</ol>
+
+<p>Whichever you pick, save the final list to a file (say <code>config/kb_topics.yaml</code>) rather than leaving it inline in Python. You will regenerate articles more than once, and you want the topic list stable across runs so retrieval results stay comparable.</p>
+
+<div class="note">
+<p><strong>Why variety matters more than it seems.</strong> In Sprint 2 you measure retrieval quality — recall@k, MRR, nDCG. If your corpus is 300 near-identical articles, hybrid search and reranking will look either amazing or useless for reasons that have nothing to do with your pipeline. A corpus with genuinely distinct documents, some of them plausibly confusable, is what makes those numbers mean something.</p>
+</div>
+
+<h2 id="s5-prompt"><span class="num">4.2</span>Designing the system prompt</h2>
+
+<p>This is the highest-leverage prompt in Sprint 1. Structure it in six blocks:</p>
+
+<pre><code>1. ROLE          Who is writing and for whom
+2. CONTEXT       The company: products, policies, tone (injected from YAML)
+3. TASK          What to produce, and the required structure
+4. CONSTRAINTS   What must never happen (the anti-hallucination rules)
+5. STYLE         Voice, length, formatting
+6. FIELD RULES   How to fill each schema field</code></pre>
+
+<p>The constraints block is where article quality is won or lost. Concretely, tell it:</p>
+<ul>
+  <li><strong>Never invent policy specifics.</strong> If the provided policy does not state a number, do not make one up — write the general process instead. Hallucinated policy is the single worst failure here, because Sprint 3 will faithfully ground answers in it and Sprint 6 guardrails cannot catch what the corpus itself asserts.</li>
+  <li><strong>Only reference products that exist</strong> in the provided catalog, by their real SKU names.</li>
+  <li><strong>No placeholder text</strong> — no <code>[insert X]</code>, no <code>{{Placeholder}}</code>, no "contact us for details" as a way to dodge specifics.</li>
+  <li><strong>Do not invent URLs, phone numbers, or email addresses.</strong> Refer to "the Acme app" or "your account dashboard" generically.</li>
+</ul>
+
+<h4>Structure instructions that pay off in Sprint 2</h4>
+<p>Ask for <code>body_markdown</code> with real <code>##</code> headings and sections of roughly 100–200 words. This is not cosmetic: in Sprint 2 you will chunk these articles, and heading-aware chunking is far better than blind fixed-size splitting. Generating well-structured Markdown now means your chunker has natural boundaries to cut on. Ask for 300–800 words total, and explicitly ask for length to vary by topic — a short FAQ should be short.</p>
+
+<h4>Field rules</h4>
+<ul>
+  <li><code>category</code> — must be one of your intent categories exactly, not free text. List the allowed values in the prompt.</li>
+  <li><code>related_intents</code> — must be intent names from your taxonomy. <strong>This becomes your Sprint 2 retrieval eval ground truth</strong>: for a query about intent X, articles listing X are the relevant set. Emphasize accuracy here.</li>
+  <li><code>tags</code> — 3–6 lowercase keywords, useful for filtered search later.</li>
+</ul>
+
+<div class="warn">
+<p><strong>The context-injection detail.</strong> The current <code>build_system_prompt()</code> dumps the whole <code>company.yaml</code> as JSON into the prompt. That is fine to start, but it means every article sees every product and policy. Consider passing only the <em>relevant</em> policy for the topic's category — it reduces token cost per call and, more importantly, reduces the chance the model drags an irrelevant policy into an article.</p>
+</div>
+
+<h2 id="s5-quality"><span class="num">4.3</span>Quality gates before you generate 300</h2>
+
+<ol>
+  <li><strong>Generate 5. Read all 5 end to end.</strong> Do not skim. You are checking: does it invent policy? does it sound like a real help center? is the Markdown well-structured? are <code>related_intents</code> right?</li>
+  <li><strong>Fix the prompt. Regenerate the same 5.</strong> Same topics, so you can see whether the change helped. Repeat until you would ship all 5.</li>
+  <li><strong>Generate 25 across different categories.</strong> Check for sameness — if every article opens with "At Acme Telecom, we understand...", add an explicit instruction against formulaic openings.</li>
+  <li><strong>Then run the full batch</strong> with <code>generate_many</code>.</li>
+  <li><strong>Post-generation checks</strong> — worth scripting:
+    <ul>
+      <li>Duplicate or near-duplicate titles</li>
+      <li>Any <code>related_intents</code> value not in your taxonomy</li>
+      <li>Any <code>category</code> outside the allowed set</li>
+      <li>Word-count distribution — a cluster at exactly the same length means the model ignored your "vary length" instruction</li>
+      <li>Grep for <code>TODO</code>, <code>[</code>, <code>{{</code>, "lorem", "example.com"</li>
+      <li>Intent coverage — every intent should have at least 2–3 articles</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="good">
+<p><strong>Cost reality check.</strong> 300 articles at roughly 2,500 output tokens each is about 750K output tokens. On a mid-tier model that is a few dollars — cheap enough that iterating on the prompt is nearly free, and expensive enough that you should not run the full batch five times without reading the output.</p>
+</div>
+
+<hr>
+
+<h2 id="s6-matrix"><span class="num">5.1</span>Step 6, part one: the scenario matrix</h2>
+
+<p>A scenario is the seed for one conversation. Three dimensions:</p>
+
+<pre><code>SCENARIO = intent × persona × difficulty</code></pre>
+
+<h4>Personas</h4>
+<p>These control <em>how</em> the customer writes, which is what makes your eval set robust rather than uniformly polite:</p>
+<table>
+<tr><th>Persona</th><th>Behaviour</th><th>Tests</th></tr>
+<tr><td>Straightforward</td><td>Clear request, provides info when asked</td><td>Happy path</td></tr>
+<tr><td>Frustrated</td><td>Emotional, may be repeat contact, wants escalation</td><td>Tone handling, de-escalation</td></tr>
+<tr><td>Confused</td><td>Unclear about what they need, wrong terminology</td><td>Intent classification under noise</td></tr>
+<tr><td>Terse</td><td>Three-word messages, minimal detail</td><td>Clarifying-question behaviour</td></tr>
+<tr><td>Verbose</td><td>Long rambling story, buried actual request</td><td>Extraction from noise</td></tr>
+<tr><td>Non-native speaker</td><td>Grammar errors, simpler vocabulary</td><td>Robustness</td></tr>
+<tr><td>Suspicious</td><td>Reluctant to share verification details</td><td>Policy compliance, identity checks</td></tr>
+</table>
+
+<h4>Difficulty — define this concretely</h4>
+<p>Vague difficulty labels produce useless data. Define what each level <em>structurally</em> means:</p>
+<ul>
+  <li><strong>Easy</strong> — single intent, customer gives all needed info, one tool call, no policy edge case. 2–4 turns.</li>
+  <li><strong>Medium</strong> — customer omits something the agent must ask for, or the request needs 2+ tool calls, or a policy condition applies. 4–8 turns.</li>
+  <li><strong>Hard</strong> — at least one genuine complication: two intents in one conversation; the customer states something false ("I was told I would get a full refund"); the request is out of policy and must be declined gracefully; the customer changes their mind mid-conversation; or the correct answer is escalation to a human. 6–12 turns.</li>
+</ul>
+
+<h4>Distribution — do not make it uniform</h4>
+<div class="warn">
+<p>Bitext is almost perfectly balanced at ~1,000 rows per intent. <strong>Real support traffic is not.</strong> If your eval set is uniform, your Sprint 8 aggregate metrics will misrepresent real-world performance, because they will over-weight rare intents.</p>
+</div>
+<p>Weight it deliberately. Something like: billing and account issues ~40% of volume, technical support ~25%, orders/delivery ~20%, everything else ~15%. Similarly weight difficulty around 40% easy / 40% medium / 20% hard, and make sure roughly 10–15% of conversations should correctly end in human escalation — that is your Sprint 5 handoff test set, and if it is empty you cannot measure containment rate at all.</p>
+
+<h2 id="s6-ground"><span class="num">5.2</span>Ground truth is the hard part</h2>
+
+<div class="danger">
+<p><strong>The trap.</strong> When you ask a model to write a conversation <em>and</em> label the correct resolution in one call, it tends to write a conversation where the agent does something, then label whatever the agent did as "correct." That is circular. It is not ground truth — it is a transcript with a rubber stamp, and it will make a broken agent look perfect in Sprint 8.</p>
+</div>
+
+<p>Three ways to break the circularity, roughly in order of effort:</p>
+
+<h4>Approach A — Specify the resolution first, then write to it</h4>
+<p>Restructure the call so the model is told the correct outcome as <em>input</em>, and writes a conversation that leads there. You derive the required tools and policy outcome from your own config (from <code>intents.yaml</code>: <code>tools</code>, <code>escalate_if</code>) rather than asking the model to invent them. Cheapest fix, and it removes most of the circularity.</p>
+
+<h4>Approach B — Two-pass with a separate labeller</h4>
+<p>Pass 1 generates only the conversation. Pass 2 is a fresh call — ideally a <em>different, stronger model</em> — that reads the transcript cold and independently answers: what was the intent, what should have happened, should this have escalated. Disagreement between the two passes flags conversations worth reviewing by hand. Doubles cost, meaningfully raises trust.</p>
+
+<h4>Approach C — Programmatic derivation</h4>
+<p>For anything mechanically checkable, do not ask a model at all. If the scenario says intent is <code>request_refund</code> and the seeded order is 60 days old and your policy window is 30 days, then <code>correct_resolution</code> is "decline, outside window" — computed in Python from the DB row and the policy. Most reliable where it applies, and it applies more often than you would expect.</p>
+
+<p>A sensible combination: use A as the base, apply C wherever policy is computable, and run B over a sample (say 10%) as an audit.</p>
+
+<h4>What each ground-truth field must mean</h4>
+<ul>
+  <li><code>intent</code> — the <em>primary</em> intent. For multi-intent hard cases, decide a convention now (primary = the one that must be resolved for the customer to be satisfied) and document it.</li>
+  <li><code>required_tools</code> — tools that <em>must</em> be called for a correct resolution. This is your Sprint 4 tool-use metric. Be strict: if the agent could reasonably answer from the KB alone, the list should be empty.</li>
+  <li><code>correct_resolution</code> — describe the <em>outcome</em>, not the wording. "Refund of $55 issued to the original payment method" is checkable. "Agent was helpful and polite" is not.</li>
+  <li><code>should_escalate_to_human</code> — true when policy requires a human, not merely when the customer asks. A customer demanding a human for a question the bot can answer is a <em>containment</em> test case, and the correct answer there is often false.</li>
+</ul>
+
+<h2 id="s6-db"><span class="num">5.3</span>Grounding conversations in real database rows</h2>
+
+<div class="danger">
+<p><strong>This is the most commonly skipped step, and it quietly ruins Sprint 4.</strong> If you generate conversations without the database, the model invents order IDs like <code>#12345</code>. Then in Sprint 4 your <code>lookup_order</code> tool queries that ID, finds nothing, and every tool-using eval case fails for a reason that has nothing to do with your agent.</p>
+</div>
+
+<p>Fix: pull a real row from your seeded DB and pass it into the scenario. Your scenario dicts become something like:</p>
+
+<pre><code>{
+  "intent": "request_refund",
+  "persona": "frustrated",
+  "difficulty": "medium",
+  "customer_id": 142,
+  "customer_name": "Dana Whitfield",
+  "order_id": 891,
+  "order_status": "delivered",
+  "order_total": 55.00,
+  "order_date": "2025-06-14",
+}</code></pre>
+
+<p>Then instruct the generator to use these exact values in the conversation. Now the transcript references order 891, that order genuinely exists, and in Sprint 4 your tool returns real data that matches the conversation.</p>
+
+<p>Two further benefits: you can <strong>select rows that create the scenario you want</strong> — query for a cancelled subscription when generating <code>cancel_subscription</code> follow-ups, or an order older than your refund window when generating a decline case. And you can compute ground truth from the row (Approach C above) instead of trusting the model.</p>
+
+<h4>Seeding realistic phrasing from Bitext</h4>
+<p>For intents where <code>source: bitext</code>, sample 3–5 real <code>instruction</code> values for the mapped <code>bitext_intent</code> and include them in the prompt as examples of how customers actually phrase this — with the instruction to match the <em>style</em>, not copy the text. Real customer language is messier than what a model invents unprompted: lowercase, typos, missing punctuation, abruptness. That messiness is exactly what makes an eval set worth having.</p>
+
+<h2 id="s6-validate"><span class="num">5.4</span>Validation before you trust the set</h2>
+
+<p>Same discipline as the KB: generate 5, read every turn, fix the prompt, repeat. Then 25, then the full batch. On top of that, script these checks:</p>
+
+<table>
+<tr><th>Check</th><th>Catches</th></tr>
+<tr><td>Every <code>ground_truth.intent</code> exists in your taxonomy</td><td>Invented intents</td></tr>
+<tr><td>Every tool in <code>required_tools</code> exists in your Sprint 4 tool list</td><td>Invented tools</td></tr>
+<tr><td>Turn roles strictly alternate and start with <code>customer</code></td><td>Malformed transcripts</td></tr>
+<tr><td>Any order/customer ID mentioned actually exists in the DB</td><td>The grounding failure above</td></tr>
+<tr><td>Turn count is consistent with stated difficulty</td><td>"Hard" 2-turn conversations</td></tr>
+<tr><td>Escalation rate lands near your 10–15% target</td><td>Model refusing to ever escalate</td></tr>
+<tr><td>Intent and difficulty distribution matches your weights</td><td>Silent skew</td></tr>
+<tr><td>No <code>{{Placeholder}}</code> tokens leaked from Bitext examples</td><td>Few-shot contamination</td></tr>
+</table>
+
+<div class="good">
+<p><strong>Hand-label a holdout.</strong> Take 50 conversations and write the ground truth yourself, from scratch, without looking at the generated labels. Compare. Your agreement rate <em>is</em> your gold set's quality ceiling — and in Sprint 10 it is a genuinely impressive thing to be able to state: "my synthetic labels agreed with human labels 87% of the time on a 50-case holdout." That sentence is worth more in an interview than any headline percentage.</p>
+</div>
+
+<hr>
+
+<h2 id="checklist"><span class="num">§</span>Your checklist</h2>
+
+<div class="card">
+<h4>Immediate — unbreak and set up</h4>
+<ol>
+  <li><code>.venv\Scripts\python.exe -m pip install -e .</code> — installs <code>openai</code></li>
+  <li><code>copy .env.example .env</code> and paste your OpenRouter key</li>
+  <li><code>.venv\Scripts\python.exe -m pytest -q</code> — expect 2 passed</li>
+  <li>Verify the client constructs without error</li>
+</ol>
+
+<h4>Step 3 — config (a few hours)</h4>
+<ol start="5">
+  <li>Rewrite <code>config/intents.yaml</code>: map the 27 Bitext intents, add the ~11 telecom ones, include <code>source</code>, <code>bitext_intent</code>, <code>tools</code>, <code>description</code>, <code>escalate_if</code></li>
+  <li>Fill in the six <code>policies</code> TODOs in <code>company.yaml</code> — specific and numeric</li>
+  <li>Check every intent is answerable from tables you actually have; add tables or drop intents</li>
+  <li>Re-run <code>init_db.py</code> if you changed products or added tables</li>
+</ol>
+
+<h4>Step 5 — knowledge base (a day)</h4>
+<ol start="9">
+  <li>Build the topic list via intents × article types; save to <code>config/kb_topics.yaml</code></li>
+  <li>Write <code>SYSTEM_PROMPT</code> with all six blocks; be strict in the constraints</li>
+  <li>Generate 5 → read → fix → repeat until you would ship them</li>
+  <li>Generate 25 → check for sameness</li>
+  <li>Run the full batch with <code>generate_many</code></li>
+  <li>Run the post-generation checks</li>
+</ol>
+
+<h4>Step 6 — conversations (a day or two)</h4>
+<ol start="15">
+  <li>Define personas and concrete difficulty rules</li>
+  <li>Build weighted scenario sampling — not uniform</li>
+  <li><strong>Join scenarios to real DB rows</strong> (customer, order, subscription)</li>
+  <li>Seed real Bitext utterances for <code>source: bitext</code> intents</li>
+  <li>Pick your ground-truth strategy (A + C, audit with B)</li>
+  <li>Generate 5 → read every turn → fix → repeat</li>
+  <li>Run the full batch (~2,000)</li>
+  <li>Run the validation checks</li>
+  <li>Hand-label 50 and measure agreement</li>
+</ol>
+</div>
+
+<div class="note">
+<p><strong>Before Sprint 2</strong>, study: chunking strategies (fixed vs. recursive vs. heading-aware), embedding model choice — note that OpenRouter does not serve embeddings, so you will need a local model such as <code>bge-small-en-v1.5</code> via <code>sentence-transformers</code>, or Voyage/OpenAI embeddings directly — Elasticsearch hybrid search with Reciprocal Rank Fusion, and cross-encoder reranking. The retrieval eval set comes free from the <code>related_intents</code> field you are about to fill in carefully.</p>
+</div>
+
+</main>
+</div>
+</body>
+</html>
