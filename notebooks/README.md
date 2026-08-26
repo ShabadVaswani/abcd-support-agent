@@ -49,3 +49,18 @@ is written out in full where you can see it.
 Notebooks lead. When a function stops being interesting to retype it moves
 into `support_utils.py`, and when it outgrows that it moves into
 `src/abcd_support/`.
+
+## Verification
+
+Notebooks are executed before they ship, using `tools/verify_nb*.py`. Each one
+applies the fixes cumulatively and checks two things: that every planted bug
+actually fires, and that the fully solved notebook runs clean end to end.
+
+```bash
+pip install -e ".[dev]"
+python tools/verify_nb01.py
+```
+
+This is not ceremony. It has already caught a notebook that cached a failed
+download, so fixing the bug correctly still looked wrong, and a bug whose
+assertion passed either way, so it never fired at all.
