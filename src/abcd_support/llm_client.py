@@ -1,4 +1,4 @@
-"""Thin wrapper around OpenRouter for bulk synthetic-data generation.
+"""Thin wrapper around OpenRouter for bulk LLM calls.
 
 OpenRouter exposes an OpenAI-compatible API, so we use the `openai` SDK with
 `base_url` pointed at OpenRouter. That means one API key gives you access to
@@ -10,8 +10,8 @@ then constrained to emit JSON matching that shape, and we validate it with
 Pydantic before returning. If a model/provider ignores the constraint or
 returns malformed JSON, `generate_structured` retries.
 
-`generate_many` runs calls concurrently -- you will be making hundreds to
-thousands of generation calls in Sprint 1, and doing that serially takes hours.
+`generate_many` runs calls concurrently. Labelling or judging thousands of
+ABCD conversations serially takes hours; at 8 workers it takes minutes.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from typing import Callable, Iterable, TypeVar
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
-from acme_support.config import get_settings
+from abcd_support.config import get_settings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -86,9 +86,9 @@ def generate_structured(
 ) -> T:
     """Call the model and return a validated instance of `schema`.
 
-    Use for bulk generation where `system` is a fixed prompt template reused
-    across many calls (e.g. "you are a KB article writer for Acme Telecom...")
-    and `user` carries the per-call variation (the specific topic/scenario).
+    Use for bulk work where `system` is a fixed prompt template reused across
+    many calls (e.g. "you are labelling customer support conversations with
+    one of these 55 subflows...") and `user` carries the per-call variation.
     """
     settings = get_settings()
     client = get_client()

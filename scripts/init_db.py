@@ -1,10 +1,18 @@
-"""Create tables and seed synthetic data into the DB defined in .env."""
+"""Create the database tables defined in abcd_support.db.models.
+
+Seeding is deliberately not here yet. The old seeder invented customers with
+Faker, which is wrong now: the rows have to match the account ids, order ids
+and product names that ABCD conversations actually reference, or the Sprint 4
+tools will look up records that do not exist.
+
+Next step is a seeder that reads abcd_v1.1.json and materialises the entities
+it mentions.
+"""
 
 from __future__ import annotations
 
-from acme_support.config import DATA_DIR
-from acme_support.db.models import Base, get_engine, get_session_factory
-from acme_support.db.seed import seed_database
+from abcd_support.config import DATA_DIR
+from abcd_support.db.models import Base, get_engine
 
 
 def main() -> None:
@@ -13,11 +21,7 @@ def main() -> None:
     engine = get_engine()
     Base.metadata.create_all(engine)
 
-    session_factory = get_session_factory(engine)
-    with session_factory() as session:
-        seed_database(session, num_customers=500)
-
-    print("DB initialized and seeded.")
+    print(f"Created tables: {', '.join(sorted(Base.metadata.tables))}")
 
 
 if __name__ == "__main__":
